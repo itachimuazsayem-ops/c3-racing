@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>C3 Racing — 3D Formula 1 Stadium Racing</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f18'/%3E%3Crect x='4' y='4' width='56' height='56' rx='11' fill='none' stroke='%23ff1e3c' stroke-width='4'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-weight='900' font-style='italic' font-size='28' text-anchor='middle' fill='%23ffffff'%3EC3%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="C3 Racing is a 3D Formula 1 stadium racing game featuring AI rivals, 8 unlockable F1 cars, live livery skin customization, coin rewards, and 3 stadium circuits." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- MENU -->
+  <section id="ui-menu">
+    <div class="menu-top">
+      <div class="brand-badge">● STADIUM GRAND PRIX · 3D</div>
+      <div class="top-right-pills">
+        <div class="wins-pill" id="menu-wins">0 WINS</div>
+        <div class="coin-pill">🪙 <span class="coin-balance">200</span></div>
+      </div>
+    </div>
+
+    <div class="menu-hero">
+      <h1 class="hero-title"><span>C3</span><br />RACING</h1>
+      <p class="hero-sub">3D Formula 1 stadium racing. Battle 5 rival cars wheel-to-wheel, win coins, unlock F1 machines, and customize your livery.</p>
+      <div class="hero-active-car">Active Car: <strong id="menu-car-name">C3 Vortex R1</strong></div>
+      <div class="menu-actions">
+        <button id="btn-play" type="button" class="btn btn-primary">🏁 Race Now</button>
+        <button id="btn-garage" type="button" class="btn">🎨 Garage &amp; Skins</button>
+      </div>
+    </div>
+
+    <div class="menu-bottom">
+      <div id="track-chips" class="track-chips"></div>
+      <div class="controls-line">
+        Controls: <kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Space</kbd> DRS Boost · <kbd>C</kbd> Camera · <kbd>Esc</kbd> Pause
+      </div>
+    </div>
+  </section>
+
+  <!-- GARAGE & SKIN CUSTOMIZER -->
+  <section id="ui-garage" class="hidden">
+    <aside class="garage-left">
+      <div class="garage-header">
+        <h2>Garage</h2>
+        <div class="coin-pill">🪙 <span class="coin-balance">200</span></div>
+      </div>
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" data-tab="cars">F1 Cars (8)</button>
+        <button type="button" class="tab-btn" data-tab="skins">Custom Skin</button>
+      </div>
+      <div id="garage-list" class="garage-scroll"></div>
+      <div id="skin-panel" class="garage-scroll hidden"></div>
+    </aside>
+
+    <div class="garage-right">
+      <div class="drag-hint">Drag car to rotate 360°</div>
+      <div class="spec-card">
+        <h3 id="garage-car-title">C3 Vortex R1</h3>
+        <div id="garage-car-team" class="spec-team">C3 Works</div>
+        <div class="stat-row">
+          <div class="stat-top"><span>Top Speed</span><span id="val-speed">74</span></div>
+          <div class="stat-bar"><div id="stat-speed" class="stat-fill"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-top"><span>Acceleration</span><span id="val-accel">76</span></div>
+          <div class="stat-bar"><div id="stat-accel" class="stat-fill"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-top"><span>Handling</span><span id="val-hand">78</span></div>
+          <div class="stat-bar"><div id="stat-hand" class="stat-fill"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-top"><span>DRS / Nitro</span><span id="val-nitro">72</span></div>
+          <div class="stat-bar"><div id="stat-nitro" class="stat-fill"></div></div>
+        </div>
+        <div class="spec-actions">
+          <button id="garage-action-btn" type="button" class="btn btn-equipped">EQUIPPED</button>
+          <button id="btn-garage-race" type="button" class="btn btn-primary">🏁 Start Race</button>
+          <button id="btn-garage-back" type="button" class="btn">← Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RACING HUD -->
+  <section id="ui-hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left-stack">
+        <div class="hud-pos-card">
+          <div id="hud-pos" class="hud-pos">4th<span>/6</span></div>
+          <div class="hud-meta">
+            <strong>LAP <span id="hud-lap">1/3</span></strong>
+            <span id="hud-time">0:00.00</span>
+          </div>
+        </div>
+        <div id="hud-leaderboard" class="leaderboard"></div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="hud-btns">
+          <button id="cam-btn" type="button" class="mini-btn" title="Switch Camera (C)">CHASE</button>
+          <button id="sound-btn" type="button" class="mini-btn" title="Toggle Sound">SFX ON</button>
+          <button id="btn-pause" type="button" class="mini-btn" title="Pause (Esc)">II</button>
+        </div>
+        <div id="hud-track-name">C3 Arena GP · 3 Laps</div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <canvas id="minimap" width="148" height="118"></canvas>
+      <div class="telemetry">
+        <div class="tel-main">
+          <div class="speed-val"><span id="hud-speed">0</span><small>KM/H</small></div>
+          <div id="hud-gear" class="gear-box">1</div>
+        </div>
+        <div class="nitro-wrap">
+          <span>DRS</span>
+          <div class="nitro-track"><div id="hud-nitro-fill"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="countdown-banner" class="hidden"></div>
+  <div id="wrong-way" class="hidden">↺ WRONG WAY</div>
+  <div id="draft-badge" class="hidden">SLIPSTREAM</div>
+
+  <!-- MOBILE TOUCH CONTROLS -->
+  <div id="touch-controls" class="hidden">
+    <div class="tc-group">
+      <button id="tc-left" type="button" class="tc-btn" aria-label="Steer left">◀</button>
+      <button id="tc-right" type="button" class="tc-btn" aria-label="Steer right">▶</button>
+    </div>
+    <div class="tc-group">
+      <button id="tc-brake" type="button" class="tc-btn tc-brake" aria-label="Brake">BRAKE</button>
+      <button id="tc-boost" type="button" class="tc-btn tc-boost" aria-label="DRS Boost">DRS</button>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div id="ui-pause" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>PAUSED</h2>
+      <div class="modal-actions">
+        <button id="btn-resume" type="button" class="btn btn-primary">Resume</button>
+        <button id="btn-restart" type="button" class="btn">Restart</button>
+        <button id="btn-quit" type="button" class="btn">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINISH / PODIUM MODAL -->
+  <div id="ui-finish" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="finish-rank">🏆 1st PLACE!</h2>
+      <p id="finish-sub" class="modal-sub"></p>
+      <div class="coin-reward-box">
+        <div class="coin-big">🪙 <span id="finish-coins">+350</span></div>
+        <div id="finish-breakdown" class="coin-break"></div>
+      </div>
+      <div id="finish-table" class="res-table"></div>
+      <div class="modal-actions">
+        <button id="btn-finish-retry" type="button" class="btn">Race Again</button>
+        <button id="btn-finish-garage" type="button" class="btn btn-gold">Garage</button>
+        <button id="btn-finish-next" type="button" class="btn btn-primary">Next Track →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
